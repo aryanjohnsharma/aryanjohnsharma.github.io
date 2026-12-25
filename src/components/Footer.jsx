@@ -88,8 +88,42 @@ const Footer = ({ hideSocials = false }) => {
                 <div className="pattern-separator" />
             </div>
 
-            <footer className="footer-container">
-                {/* Ponte-inspired structured bordered grid */}
+            <footer
+                className="footer-container"
+                data-sky-tone={activeScene.isLight ? 'light' : 'dark'}
+                onContextMenu={(e) => e.preventDefault()}
+            >
+                {/* Full-bleed time-of-day panoramic canvas spanning behind the entire footer */}
+                <div
+                    className="footer-panorama"
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
+                    aria-hidden="true"
+                >
+                    <div className="footer-panorama-images">
+                        {SKY_SCENES.map((scene) => (
+                            <img
+                                key={scene.id}
+                                src={scene.src}
+                                alt=""
+                                draggable={false}
+                                decoding="async"
+                                loading="eager"
+                                className={`footer-panorama-img${activeSky === scene.id ? ' is-active' : ''}`}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Progressive blur eroding the upper sky seamlessly behind the links */}
+                    <div className="footer-gradual-blur footer-blur-1" />
+                    <div className="footer-gradual-blur footer-blur-2" />
+                    <div className="footer-gradual-blur footer-blur-3" />
+
+                    {/* Atmospheric top fade blending smoothly into --bg-base */}
+                    <div className="footer-top-dissolve" />
+                </div>
+
+                {/* Unified architectural grid floating directly on top of the sky */}
                 <div className="footer-shell">
                     <div className="footer-top-grid">
                         {/* Brand column */}
@@ -236,36 +270,6 @@ const Footer = ({ hideSocials = false }) => {
                             </a>
                         </p>
                     </div>
-                </div>
-
-                {/* Full-bleed time-of-day panoramic landscape with smooth cross-fade & gradual top blur */}
-                <div
-                    className="footer-panorama"
-                    onContextMenu={(e) => e.preventDefault()}
-                    onDragStart={(e) => e.preventDefault()}
-                    aria-hidden="true"
-                >
-                    <div className="footer-panorama-images">
-                        {SKY_SCENES.map((scene) => (
-                            <img
-                                key={scene.id}
-                                src={scene.src}
-                                alt=""
-                                draggable={false}
-                                decoding="async"
-                                loading="eager"
-                                className={`footer-panorama-img${activeSky === scene.id ? ' is-active' : ''}`}
-                            />
-                        ))}
-                    </div>
-
-                    {/* Progressive layered blur eroding the top edge seamlessly */}
-                    <div className="footer-gradual-blur footer-blur-1" />
-                    <div className="footer-gradual-blur footer-blur-2" />
-                    <div className="footer-gradual-blur footer-blur-3" />
-
-                    {/* Top color dissolve blending cleanly into --bg-base */}
-                    <div className="footer-top-dissolve" />
                 </div>
             </footer>
         </>

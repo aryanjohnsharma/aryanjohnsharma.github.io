@@ -192,7 +192,6 @@ const Hero = () => {
                                 />
                             </motion.h1>
                             <span className="status-pill">
-                                <span className="status-dot" aria-hidden="true" />
                                 Open for hire
                             </span>
                         </div>
@@ -211,8 +210,6 @@ const Hero = () => {
                             }}
                         >
                             <span>Developer</span>
-                            <span style={{ color: 'var(--accent)' }}>{'//'}</span>
-                            <span>Video Editor</span>
                             <span style={{ color: 'var(--accent)' }}>{'//'}</span>
                             <span>Growth Partner</span>
                         </div>

@@ -25,19 +25,6 @@ const SectionHeader = ({ title }) => {
                 }}
             >
                 <span style={{ position: 'relative', zIndex: 1 }}>{title}</span>
-                <span
-                    aria-hidden="true"
-                    style={{
-                        position: 'absolute',
-                        bottom: '6px',
-                        left: '-6px',
-                        right: '-6px',
-                        height: '2px',
-                        backgroundColor: 'var(--accent)',
-                        opacity: 0.7,
-                        zIndex: 0,
-                    }}
-                />
             </h2>
         </motion.div>
     );
