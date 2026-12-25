@@ -4,16 +4,43 @@
 <head>
     <script>
         (function() {
-            var t = localStorage.getItem('theme');
+            var t = null;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
             if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
+    <!-- Single Page Apps for GitHub Pages (decodes redirects from public/404.html) -->
+    <script type="text/javascript">
+        (function(l) {
+            if (l.search[1] === '/') {
+                var decoded = l.search.slice(1).split('&').map(function(s) {
+                    return s.replace(/~and~/g, '&');
+                }).join('?');
+                window.history.replaceState(null, null,
+                    l.pathname.slice(0, -1) + decoded + l.hash
+                );
+            }
+        }(window.location));
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description"
-        content="Aryan Sharma — Developer, creator, and tinkerer. Welcome to my corner of the internet." />
+        content="Aryan Sharma — Developer, video editor, and growth partner from Dhanbad, India. Building local-first web apps and shipping things that help people." />
+    <link rel="canonical" href="https://aryanjohnsharma.github.io/" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aryan Sharma | Portfolio" />
+    <meta property="og:description" content="Developer, video editor, and growth partner. Building local-first web apps and shipping things that help people." />
+    <meta property="og:url" content="https://aryanjohnsharma.github.io/" />
+    <meta property="og:image" content="https://aryanjohnsharma.github.io/assets/pfp_new.jpeg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aryan Sharma | Portfolio" />
+    <meta name="twitter:description" content="Developer, video editor, and growth partner. Building local-first web apps and shipping things that help people." />
+    <meta name="twitter:image" content="https://aryanjohnsharma.github.io/assets/pfp_new.jpeg" />
 
     <!-- Fonts: Space Grotesk + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,8 +50,8 @@
         rel="stylesheet">
 
     <title>Aryan Sharma | Portfolio</title>
-  <script type="module" crossorigin src="/assets/index-VUrv2Q1g.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-Dq7m83Nl.css">
+  <script type="module" crossorigin src="/assets/index-ijmVgMes.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BE602SVz.css">
 </head>
 
 <body>
