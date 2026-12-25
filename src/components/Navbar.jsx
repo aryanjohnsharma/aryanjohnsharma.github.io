@@ -13,11 +13,11 @@ import useIsMobile from '../hooks/useIsMobile';
 import { useTheme } from '../context/ThemeContext';
 import { playSound } from '../utils/playPressSound';
 
-// Lazy-load the heavy GlassSurface WebGL engine so the initial JS chunk stays lean.
+// Lazy-load the GlassSurface WebGL engine so the initial JS chunk stays lean.
 const LazyGlassBar = lazy(async () => {
     const mod = await import('./GlassSurface/GlassSurface');
     return {
-        default: ({ children, isMobile, isDark, activeIndex, onSelectIndex }) => {
+        default: ({ children, isMobile, isDark, activeIndex, onSelectIndex, isScrolling }) => {
             const GlassSurface = mod.default;
             const GlassLens = mod.GlassLens;
 
@@ -57,31 +57,38 @@ const LazyGlassBar = lazy(async () => {
                 );
             }
 
+            // Desktop: outer GlassSurface capsule fades in ONLY while scrolling,
+            // while the inner bare GlassSurface powers the bouncy GlassLens on route switches.
             return (
-                <GlassSurface
-                    width="100%"
-                    height={68}
-                    borderRadius={34}
-                    tint="auto"
-                    tintOpacity={0.35}
-                    frost={10}
-                    refraction={1}
-                    depth={20}
-                    zoom={1}
-                    dispersion={0}
-                    shine={1}
-                    lightAngle={0}
-                    shadow={0.5}
-                    saturation={1}
-                    brightness={1}
-                    elasticity={1}
-                    followPointer={false}
-                    interactive={false}
-                    adaptive={false}
-                    className="desktop-glass-surface"
-                >
-                    {children}
-                </GlassSurface>
+                <div className={`desktop-nav-stage${isScrolling ? ' is-scrolling' : ''}`}>
+                    <div className="desktop-glass-bg" aria-hidden="true">
+                        <GlassSurface
+                            width="100%"
+                            height={68}
+                            borderRadius={34}
+                            tint="auto"
+                            tintOpacity={0.28}
+                            frost={10}
+                            refraction={1}
+                            depth={20}
+                            zoom={1}
+                            dispersion={0}
+                            shine={1}
+                            lightAngle={0}
+                            shadow={0.5}
+                            saturation={1}
+                            brightness={1}
+                            elasticity={1}
+                            followPointer={false}
+                            interactive={false}
+                            adaptive={false}
+                            className="desktop-glass-surface"
+                        />
+                    </div>
+                    <div className="desktop-nav-fg">
+                        {children({ GlassSurface, GlassLens })}
+                    </div>
+                </div>
             );
         },
     };
@@ -165,7 +172,7 @@ const Navbar = () => {
         };
     }, [updateNav]);
 
-    const navListContent = (
+    const mobileNavList = (
         <ul className="nav-list">
             {navItems.map((item) => (
                 <li key={item.path} className="nav-item">
@@ -177,14 +184,32 @@ const Navbar = () => {
                             `nav-link${isActive ? ' active' : ''}`
                         }
                     >
-                        <span className="nav-indicator" aria-hidden="true" />
                         <span className="nav-icon" aria-hidden="true">
                             <PikaIcon icon={item.icon} size={20} />
                         </span>
+                        <span className="nav-label">{item.label}</span>
+                    </NavLink>
+                </li>
+            ))}
+        </ul>
+    );
+
+    const desktopLinksList = (
+        <ul className="nav-list desktop-nav-list">
+            {navItems.map((item) => (
+                <li key={item.path} className="nav-item">
+                    <NavLink
+                        to={item.path}
+                        end={item.path === '/'}
+                        onClick={() => playSound('nav')}
+                        className={({ isActive }) =>
+                            `nav-link desktop-nav-link${isActive ? ' active' : ''}`
+                        }
+                    >
                         <span
-                            className={`nav-label${item.path === '/contact' && !isMobile ? ' nav-label-contact' : ''}`}
+                            className={`nav-label${item.path === '/contact' ? ' nav-label-contact' : ''}`}
                         >
-                            {item.path === '/contact' && !isMobile ? (
+                            {item.path === '/contact' ? (
                                 <>
                                     <span className="nav-label-default">Contact</span>
                                     <span className="nav-label-hover" aria-hidden="true">Hire Me!</span>
@@ -196,13 +221,10 @@ const Navbar = () => {
                     </NavLink>
                 </li>
             ))}
-            {isMobile && (
-                <li className="nav-item nav-theme-toggle" hidden />
-            )}
         </ul>
     );
 
-    const desktopInner = (
+    const renderDesktopInner = (GlassSurface, GlassLens) => (
         <div className="nav-inner desktop-glass-inner">
             <NavLink
                 to="/"
@@ -216,37 +238,31 @@ const Navbar = () => {
                     className="nav-logo-img"
                 />
             </NavLink>
-            <ul className="nav-list">
-                {navItems.map((item) => (
-                    <li key={item.path} className="nav-item">
-                        <NavLink
-                            to={item.path}
-                            end={item.path === '/'}
-                            onClick={() => playSound('nav')}
-                            className={({ isActive }) =>
-                                `nav-link${isActive ? ' active' : ''}`
-                            }
-                        >
-                            <span className="nav-indicator" aria-hidden="true" />
-                            <span className="nav-icon" aria-hidden="true">
-                                <PikaIcon icon={item.icon} size={20} />
-                            </span>
-                            <span
-                                className={`nav-label${item.path === '/contact' ? ' nav-label-contact' : ''}`}
-                            >
-                                {item.path === '/contact' ? (
-                                    <>
-                                        <span className="nav-label-default">Contact</span>
-                                        <span className="nav-label-hover" aria-hidden="true">Hire Me!</span>
-                                    </>
-                                ) : (
-                                    item.label
-                                )}
-                            </span>
-                        </NavLink>
-                    </li>
-                ))}
-            </ul>
+
+            {GlassSurface && GlassLens ? (
+                <GlassSurface
+                    bare
+                    width="auto"
+                    height={40}
+                    borderRadius={20}
+                    interactive={false}
+                    adaptive={false}
+                    className="desktop-lens-track"
+                >
+                    {desktopLinksList}
+                    {activeIndex >= 0 && (
+                        <GlassLens
+                            control="tabs"
+                            value={activeIndex}
+                            onChange={handleSelectIndex}
+                            tint={isDark ? 'rgba(255, 106, 0, 0.22)' : 'rgba(255, 106, 0, 0.16)'}
+                        />
+                    )}
+                </GlassSurface>
+            ) : (
+                desktopLinksList
+            )}
+
             <div className="nav-theme-toggle">
                 <ThemeToggle size={32} />
             </div>
@@ -255,19 +271,21 @@ const Navbar = () => {
 
     const mobileInner = (
         <div className="mobile-glass-inner">
-            {navListContent}
+            {mobileNavList}
         </div>
     );
 
     const mobileFallbackBar = (
         <div className="mobile-glass-fallback">
-            {navListContent}
+            {mobileNavList}
         </div>
     );
 
     const desktopFallbackBar = (
-        <div className="desktop-glass-fallback">
-            {desktopInner}
+        <div className={`desktop-nav-stage${isScrolling ? ' is-scrolling' : ''}`}>
+            <div className="desktop-nav-fg">
+                {renderDesktopInner(null, null)}
+            </div>
         </div>
     );
 
@@ -312,8 +330,11 @@ const Navbar = () => {
                             isDark={isDark}
                             activeIndex={activeIndex}
                             onSelectIndex={handleSelectIndex}
+                            isScrolling={isScrolling}
                         >
-                            {isMobile ? mobileInner : desktopInner}
+                            {isMobile
+                                ? mobileInner
+                                : ({ GlassSurface, GlassLens }) => renderDesktopInner(GlassSurface, GlassLens)}
                         </LazyGlassBar>
                     </Suspense>
                 </nav>
