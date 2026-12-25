@@ -1,127 +1,160 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PikaIcon } from '@pikaicons/react';
-import { MusicBeamNoteIcon } from '@pikaicons/core-free';
-import playPressSound from '../utils/playPressSound';
+import { MultipleCrossCancelIcon, ExternalLinkSquareIcon } from '@pikaicons/core-free';
+import BrandIcon from './BrandIcon';
+import useIsMobile from '../hooks/useIsMobile';
+import { SPOTIFY_USER } from '../utils/constants';
+import { playSound } from '../utils/playPressSound';
 
-const SPOTIFY_IMG_URL = 'https://spotify-recently-played-readme.vercel.app/api?user=r95f1qecgkdxt73wiyorgokf2&count=7';
+const SPOTIFY_IMG_URL = `https://spotify-recently-played-readme.vercel.app/api?user=${SPOTIFY_USER}&count=7`;
+const SPOTIFY_PROFILE_URL = `https://open.spotify.com/user/${SPOTIFY_USER}`;
 
 const SpotifyWidget = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-    const [imgLoaded, setImgLoaded] = useState(false);
-    const prefetchedRef = useRef(false);
+    const [status, setStatus] = useState('idle'); // idle | loading | loaded | error
+    const isMobile = useIsMobile();
+    const wrapperRef = useRef(null);
 
+    // Lazy-load only when opened the first time (avoids extra network call on every visit).
     useEffect(() => {
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+        if (!isOpen || status === 'loaded') return;
+        setStatus('loading');
+    }, [isOpen, status]);
 
-    // Pre-fetch the image on mount so it's cached for the first click
+    // Close on Escape or outside click.
     useEffect(() => {
-        if (prefetchedRef.current) return;
-        prefetchedRef.current = true;
-        const img = new Image();
-        img.src = SPOTIFY_IMG_URL;
-        img.onload = () => setImgLoaded(true);
-    }, []);
+        if (!isOpen) return;
 
-    // On mobile, join the top floating control row.
-    const bottomOffset = isMobile ? '6rem' : '1.5rem';
-    const popupBottom = isMobile ? '8.5rem' : '4.5rem';
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                playSound('close');
+                setIsOpen(false);
+            }
+        };
+
+        const onPointerDown = (e) => {
+            if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+                playSound('close');
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('pointerdown', onPointerDown);
+        };
+    }, [isOpen]);
+
+    const toggleOpen = () => {
+        const next = !isOpen;
+        playSound(next ? 'open' : 'close');
+        setIsOpen(next);
+    };
 
     return (
-        <>
+        <div ref={wrapperRef}>
             <motion.button
                 type="button"
-                aria-label={isOpen ? 'Close Spotify widget' : 'Open Spotify widget'}
-                onClick={() => {
-                    playPressSound();
-                    setIsOpen(!isOpen);
-                }}
-                whileHover={{ scale: 1.05, boxShadow: '0 8px 30px var(--accent-glow)' }}
-                whileTap={{ scale: 0.95 }}
-                style={{
-                    position: 'fixed',
-                    top: isMobile ? 'max(1rem, env(safe-area-inset-top))' : 'auto',
-                    bottom: isMobile ? 'auto' : bottomOffset,
-                    right: isMobile ? 'calc(max(1rem, env(safe-area-inset-right)) + 52px)' : '1.5rem',
-                    width: isMobile ? '42px' : '54px',
-                    height: isMobile ? '42px' : '54px',
-                    borderRadius: isMobile ? '9999px' : '0',
-                    background: 'var(--nav-bg)',
-                    backdropFilter: isMobile ? 'blur(18px)' : 'blur(12px)',
-                    WebkitBackdropFilter: isMobile ? 'blur(18px)' : 'blur(12px)',
-                    border: '1px solid var(--nav-border)',
-                    color: 'var(--accent)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    zIndex: isMobile ? 110 : 50,
-                    boxShadow: '0 4px 20px var(--nav-shadow)',
-                    transition: 'top 0.3s ease, bottom 0.3s ease, right 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease',
-                    outline: 'none',
-                }}
+                aria-label={isOpen ? 'Close Spotify widget' : 'Open Spotify recently played'}
+                aria-expanded={isOpen}
+                aria-controls="spotify-popover"
+                title={isOpen ? 'Close Spotify' : 'Recently played on Spotify'}
+                onClick={toggleOpen}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
+                className={`floating-widget-btn floating-widget-spotify${isOpen ? ' is-open' : ''}`}
             >
-                <PikaIcon icon={MusicBeamNoteIcon} size={20} aria-hidden="true" />
+                <BrandIcon name="spotify" size={isMobile ? 18 : 20} color="currentColor" />
             </motion.button>
 
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                        id="spotify-popover"
+                        role="region"
+                        aria-label="Spotify recently played tracks"
+                        initial={{ opacity: 0, y: isMobile ? -10 : 12, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.9 }}
-                        style={{
-                            position: 'fixed',
-                            top: isMobile ? '4.5rem' : 'auto',
-                            bottom: isMobile ? 'auto' : popupBottom,
-                            right: '1rem',
-                            left: 'auto',
-                            zIndex: 999,
-                            overflow: 'hidden',
-                            border: '1px solid var(--nav-border)',
-                            boxShadow: '0 8px 40px var(--nav-shadow)',
-                            maxWidth: 'calc(100vw - 2rem)',
-                            minWidth: '300px',
-                            minHeight: '200px',
-                            background: 'var(--bg-surface)',
-                        }}
+                        exit={{ opacity: 0, y: isMobile ? -8 : 10, scale: 0.96 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="spotify-popover"
                     >
-                        <a href="https://open.spotify.com/user/r95f1qecgkdxt73wiyorgokf2" target="_blank" rel="noopener noreferrer">
-                            <img
-                                src={SPOTIFY_IMG_URL}
-                                alt="Spotify recently played"
-                                onLoad={() => setImgLoaded(true)}
-                                style={{
-                                    display: imgLoaded ? 'block' : 'none',
-                                    maxWidth: '100%',
-                                    width: '300px',
+                        <div className="spotify-popover-header">
+                            <span className="spotify-popover-title">
+                                <span className="spotify-live-dot" aria-hidden="true" />
+                                <BrandIcon name="spotify" size={13} color="var(--accent)" />
+                                Recently Played
+                            </span>
+                            <button
+                                type="button"
+                                className="spotify-popover-close"
+                                aria-label="Close Spotify widget"
+                                onClick={() => {
+                                    playSound('close');
+                                    setIsOpen(false);
                                 }}
-                            />
+                            >
+                                <PikaIcon icon={MultipleCrossCancelIcon} size={14} aria-hidden="true" />
+                            </button>
+                        </div>
+
+                        <div className="spotify-popover-body">
+                            {status !== 'error' && (
+                                <img
+                                    src={SPOTIFY_IMG_URL}
+                                    alt="Aryan's recently played tracks on Spotify"
+                                    onLoad={() => setStatus('loaded')}
+                                    onError={() => setStatus('error')}
+                                    style={{
+                                        display: status === 'loaded' ? 'block' : 'none',
+                                        width: '100%',
+                                        height: 'auto',
+                                    }}
+                                />
+                            )}
+
+                            {(status === 'idle' || status === 'loading') && (
+                                <div className="spotify-state-box">
+                                    <BrandIcon name="spotify" size={22} color="var(--accent)" />
+                                    <span>Loading recent tracks...</span>
+                                </div>
+                            )}
+
+                            {status === 'error' && (
+                                <div className="spotify-state-box">
+                                    <BrandIcon name="spotify" size={22} color="var(--text-muted)" />
+                                    <span>Couldn&apos;t reach the live Spotify feed right now.</span>
+                                    <button
+                                        type="button"
+                                        className="filter-btn"
+                                        onClick={() => {
+                                            playSound('soft');
+                                            setStatus('loading');
+                                        }}
+                                    >
+                                        Retry
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        <a
+                            href={SPOTIFY_PROFILE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => playSound('link')}
+                            className="spotify-popover-footer"
+                        >
+                            <span>Open Spotify profile</span>
+                            <PikaIcon icon={ExternalLinkSquareIcon} size={13} aria-hidden="true" />
                         </a>
-                        {!imgLoaded && (
-                            <div style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: '300px',
-                                height: '200px',
-                                color: 'var(--text-muted)',
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: '0.75rem',
-                                gap: '8px',
-                            }}>
-                                <PikaIcon icon={MusicBeamNoteIcon} size={16} aria-hidden="true" />
-                                Loading tracks...
-                            </div>
-                        )}
                     </motion.div>
                 )}
             </AnimatePresence>
-        </>
+        </div>
     );
 };
 

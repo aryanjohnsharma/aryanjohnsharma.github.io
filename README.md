@@ -1,85 +1,63 @@
-# Tact Portfolio by Aryan Sharma ~ [@aryanjohnsharma](https://github.com/aryanjohnsharma)
+# Portfolio by Aryan Sharma ~ [@aryanjohnsharma](https://github.com/aryanjohnsharma)
 
-A cinematic, dark-themed React portfolio built to feel fast, intentional, and editorial from the first scroll.  
-No gimmicks, no bloat—just focused interactions, smooth transitions, and a clean content flow.
+An AMOLED-dark (and light-mode) React portfolio built to feel fast, minimal, and intentional from the first scroll.
+No gimmicks, no bloat — sharp grid panels, monochrome brand iconography, subtle synthesized UI audio, and a dedicated showcase for shipped local-first apps.
 
-## Why this project
+## Highlights
 
-- Build a portfolio experience that feels premium without sacrificing performance.
-- Keep the architecture straightforward enough to ship and iterate quickly.
-- Blend product storytelling with motion and visual depth in a React SPA with multiple client-side routes.
+- **Shipped Projects page (`/projects`)** — Showcases **SRT Sidecar** and **HushMux** with initial-viewport screenshots, live links, GitHub source links, and tech-stack badges. Driven by a single array in `src/data/projects.js` so adding new apps takes seconds.
+- **One-click Email Copy & `E` keyboard shortcut** — Press `E` anywhere on the site (or hit **Copy Email** on Home / Contact) to copy `aryanjohnsharma@gmail.com` with a subtle toast and chime.
+- **Tasteful zero-asset Web Audio feedback** — `src/utils/playPressSound.js` reuses a single lazy `AudioContext` with distinct synthesized cues (`nav`, `soft`, `toggle`, `copy`, `open`, `close`, `link`).
+- **Enhanced Diet Coke UPI modal** — Supports `Any`, `₹40`, `₹80`, and `₹150` preset chips, dynamic `upi://pay` QR generation (`aryanjohnsharma@okhdfcbank`), one-click UPI ID copy, and direct app launch.
+- **Monochrome Brand & Software Logos** — `BrandIcon` renders verified brand SVGs stored in `public/assets/icons/` as CSS masks so every logo inherits theme colors cleanly across dark and light mode.
+- **Polished SPA routing & 404** — Paired `public/404.html` + `index.html` decode script for GitHub Pages deep links, plus a custom brutalist `NotFound` page.
+- **Ambient WebGL2 ASCII background** — Powered by `GradientASCII` with `clickEffect="none"`, reduced-motion support, and a CSS fallback on WebGL context loss.
+- **Route-level code splitting** — Lazy-loaded routes with `React.lazy` + `Suspense`, shared `ThemeContext`, and synchronous `useIsMobile` hook.
 
-## Tech stack (and what each piece does)
+## Tech Stack
 
-- **React 18** — component-driven UI and state orchestration.
-- **Vite 5** — fast local dev server + optimized production bundling.
-- **React Router v6** — route-level navigation and page transitions.
-- **Framer Motion** — micro-interactions, section reveals, and animated route presence.
-- **OGL** — GPU-powered visual layer for custom background effects.
-- **[Pikaicons](https://pikaicons.com/free-icons)** — SVG icon system used across navigation, actions, skills, and setup items; custom brand SVGs fill gaps where the free pack has no matching mark.
-- **Cal.com Embed (`@calcom/embed-react`)** — in-page scheduling widget integration.
-- **[React Bits](https://reactbits.dev)** — animated UI patterns (wired in via the shadcn-style registry in `components.json` as `@react-bits`); used as the source for elevated pieces such as **DarkVeil** (dark-mode veil background), **ShinyText** (hero headline treatment), **MagicBento** (About section cards), **BorderGlow** (Contact section cards), and **TiltedCard** (interactive tilt effects).
-- **[qrcode.react](https://www.npmjs.com/package/qrcode.react)** — programmatic SVG QR code generation for the UPI payment card on the Contact page; theme-adaptive (dark/light) with a tap-to-zoom lightbox modal.
-- **ESLint** — code quality and consistency checks before shipping.
-- **GitHub Pages + `gh-pages`** — simple, reliable static deployment pipeline.
+- **React 18** + **Vite 5**
+- **React Router v6** (with GitHub Pages SPA fallback)
+- **Framer Motion** (wrapped in `<MotionConfig reducedMotion="user">`)
+- **[Pikaicons](https://pikaicons.com/free-icons)** + monochrome **[Simple Icons](https://simpleicons.org/)** brand marks
+- **Cal.com Embed (`@calcom/embed-react`)** — in-page 15-minute call scheduling (theme-synced)
+- **`qrcode.react`** — dynamic SVG QR codes for UPI support
+- **ESLint** — configured via `.eslintrc.cjs`
+- **GitHub Pages + `gh-pages`**
 
-## Component / library shoutouts
+## Routes
 
-- **[React Bits](https://reactbits.dev)** — drop-in motion and visual components; this repo pulls from the `@react-bits` registry for standout UI without reinventing every animation from scratch.
-- **Framer Motion** — interaction quality across core sections and transitions.
-- **OGL** — high-impact visual treatment in the background layer.
-- **Pikaicons** — consistent SVG iconography throughout the interface.
-- **Cal.com Embed** — contact flow becomes scheduling, not just a form.
-- **qrcode.react** — crisp, scalable SVG QR codes generated at runtime; no static image files needed.
+- `/` — Hero, bio (synced with GitHub profile), Dhanbad map, current focus
+- `/projects` — Shipped apps (**SRT Sidecar**, **HushMux**)
+- `/skills` — Filterable skill & tool matrix with brand logos
+- `/setup` — Hardware, dev tools, audio gear, and creative tools
+- `/contact` — Direct email + copy, open channels, Cal.com modal, UPI QR modal
+- `*` — Custom 404 page
 
-## Icons and sound feedback
-
-- **Pikaicons** powers the site's SVG interface icons and the icons shown beside each hardware, development, audio, and creative tool in the Setup section. The app-specific Helium Browser and Zen Browser marks use their supplied SVGs.
-- Navigation links, the theme toggle, Spotify widget, and Cal.com booking control play a brief synthesized click tone on activation. The tone is generated with the Web Audio API in `src/utils/playPressSound.js`; the project does not load a separate sound file.
-
-## Getting started
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/aryanjohnsharma/aryanjohnsharma.github.io.git
-   cd aryanjohnsharma.github.io
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-
-3. **Start the dev server**
-
-   ```bash
-   npm run dev
-   ```
-
-4. **Open the app** — in your browser go to [http://localhost:5173](http://localhost:5173) (Vite’s default; check the terminal if the port differs).
-
-## Production build
+## Getting Started
 
 ```bash
-npm run build
+git clone https://github.com/aryanjohnsharma/aryanjohnsharma.github.io.git
+cd aryanjohnsharma.github.io
+npm install
+npm run dev
 ```
 
-Static output lands in `dist/`. To publish to GitHub Pages using the repo’s script:
+Open [http://localhost:5173](http://localhost:5173).
+
+## Scripts
 
 ```bash
-npm run deploy
+npm run dev      # Start local dev server
+npm run lint     # Run ESLint across src/
+npm run build    # Production build into dist/
+npm run preview  # Preview production build
+npm run deploy   # Build and publish dist/ via gh-pages
 ```
 
-## Customize
+## Updating Content
 
-There is no separate config package: copy and section content live in `src/components/`. Common entry points:
-
-- `Hero.jsx` — headline, intro, primary CTAs  
-- `About.jsx` — bio and story  
-- `Skills.jsx` — skill list (`skillsData` array at the top of the file)  
-- `Contact.jsx` / `CalWidget.jsx` — contact and scheduling  
-- `Setup.jsx`, `SpotifyWidget.jsx` — gear and music blocks  
-- `Navbar.jsx`, `Footer.jsx` — links and socials  
-- `App.jsx` — routes and global layout (e.g. background)
+- `src/data/projects.js` — add or edit shipped apps (screenshots go in `public/assets/projects/`)
+- `src/components/Skills.jsx` — update `skillsData`
+- `src/components/Setup.jsx` — update `hardware`, `devTools`, `audio`, and `creative`
+- `src/utils/constants.js` — email, UPI ID, Cal.com link, and Spotify username

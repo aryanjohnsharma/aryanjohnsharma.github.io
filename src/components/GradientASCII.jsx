@@ -821,6 +821,19 @@ const GradientASCII = ({
       wake();
     };
 
+    const onContextLost = event => {
+      event.preventDefault();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      container.classList.add('gradient-ascii-fallback');
+    };
+
+    const onContextRestored = () => {
+      container.classList.remove('gradient-ascii-fallback');
+      last = 0;
+      wake();
+    };
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
@@ -831,6 +844,8 @@ const GradientASCII = ({
       }
     });
     intersection.observe(container);
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
@@ -844,6 +859,8 @@ const GradientASCII = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
