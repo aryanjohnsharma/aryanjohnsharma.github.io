@@ -230,7 +230,8 @@ main {
    ======================================== */
 
 .btn-primary,
-.btn-secondary {
+.btn-secondary,
+.btn-tertiary {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -268,6 +269,28 @@ main {
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.btn-tertiary {
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border-line));
+  background-color: var(--accent-dim);
+  color: var(--accent);
+}
+
+.btn-tertiary:hover {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.btn-tertiary-arrow {
+  display: inline-block;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-tertiary:hover .btn-tertiary-arrow {
+  transform: translateX(4px);
 }
 
 .status-pill {

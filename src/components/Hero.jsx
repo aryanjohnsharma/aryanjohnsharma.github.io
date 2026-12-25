@@ -12,7 +12,7 @@ import { useTheme } from '../context/ThemeContext';
 import { EMAIL_ADDRESS, CAL_LINK, CAL_NAMESPACE, CAL_CONFIG, SOCIAL_LINKS, copyTextToClipboard } from '../utils/constants';
 import { playSound } from '../utils/playPressSound';
 
-const MagneticControl = ({ children, href, primary, onClick, className = '', ariaLabel, title, calProps }) => {
+const MagneticControl = ({ children, href, to, primary, tertiary, onClick, className = '', ariaLabel, title, calProps }) => {
     const ref = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const isMobile = useIsMobile();
@@ -29,7 +29,7 @@ const MagneticControl = ({ children, href, primary, onClick, className = '', ari
 
     const reset = () => setPosition({ x: 0, y: 0 });
 
-    const variantClass = primary ? 'btn-primary' : 'btn-secondary';
+    const variantClass = primary ? 'btn-primary' : tertiary ? 'btn-tertiary' : 'btn-secondary';
 
     return (
         <motion.div
@@ -40,7 +40,17 @@ const MagneticControl = ({ children, href, primary, onClick, className = '', ari
             transition={{ type: 'spring', stiffness: 180, damping: 18, mass: 0.1 }}
             style={{ display: 'inline-block' }}
         >
-            {href ? (
+            {to ? (
+                <Link
+                    to={to}
+                    className={`${variantClass} ${className}`.trim()}
+                    onClick={onClick}
+                    aria-label={ariaLabel}
+                    title={title}
+                >
+                    {children}
+                </Link>
+            ) : href ? (
                 <a
                     href={href}
                     className={`${variantClass} ${className}`.trim()}
@@ -132,29 +142,36 @@ const Hero = () => {
                                 WebkitTouchCallout: 'none',
                             }}
                         >
-                            <img
-                                src="/assets/pfp_new.jpeg"
-                                alt="Aryan Sharma"
-                                draggable={false}
-                                onContextMenu={(e) => e.preventDefault()}
-                                onDragStart={(e) => e.preventDefault()}
-                                style={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'cover',
-                                    display: 'block',
-                                    pointerEvents: 'none',
-                                    userSelect: 'none',
-                                    WebkitUserDrag: 'none',
-                                    WebkitTouchCallout: 'none',
-                                    filter: isHovered
-                                        ? 'grayscale(0%) contrast(1)'
-                                        : isDark
-                                            ? 'grayscale(80%) contrast(1.2)'
-                                            : 'grayscale(20%)',
-                                    transition: 'filter 0.3s ease',
-                                }}
-                            />
+                            <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+                                <source srcSet="/assets/pfp_new.webp" type="image/webp" />
+                                <img
+                                    src="/assets/pfp_new.jpeg"
+                                    alt="Aryan Sharma"
+                                    width={150}
+                                    height={150}
+                                    loading="eager"
+                                    decoding="async"
+                                    draggable={false}
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    onDragStart={(e) => e.preventDefault()}
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                        display: 'block',
+                                        pointerEvents: 'none',
+                                        userSelect: 'none',
+                                        WebkitUserDrag: 'none',
+                                        WebkitTouchCallout: 'none',
+                                        filter: isHovered
+                                            ? 'grayscale(0%) contrast(1)'
+                                            : isDark
+                                                ? 'grayscale(80%) contrast(1.2)'
+                                                : 'grayscale(20%)',
+                                        transition: 'filter 0.3s ease',
+                                    }}
+                                />
+                            </picture>
                         </div>
                     </div>
 
@@ -247,14 +264,16 @@ const Hero = () => {
                                     {copied ? 'Copied!' : 'Copy Email'}
                                 </MagneticControl>
 
-                                <Link
+                                <MagneticControl
+                                    tertiary
                                     to="/projects"
-                                    className="hero-text-link"
                                     onClick={() => playSound('nav')}
+                                    ariaLabel="See shipped apps"
                                 >
-                                    <PikaIcon icon={LayerThreeIcon} size={13} aria-hidden="true" />
-                                    See shipped apps →
-                                </Link>
+                                    <PikaIcon icon={LayerThreeIcon} size={14} aria-hidden="true" />
+                                    <span>Shipped Apps</span>
+                                    <span className="btn-tertiary-arrow" aria-hidden="true">→</span>
+                                </MagneticControl>
                             </div>
 
                             <blockquote className="email-kbd-quote">

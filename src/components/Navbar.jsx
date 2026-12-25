@@ -111,17 +111,28 @@ const Navbar = () => {
     const { pathname } = useLocation();
     const navigate = useNavigate();
 
-    const activeIndex = navItems.findIndex((item) => item.path === pathname);
+    const cleanPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+    const pathnameRef = useRef(cleanPath);
+    pathnameRef.current = cleanPath;
+
+    const activeIndex = navItems.findIndex((item) => item.path === cleanPath);
 
     const handleSelectIndex = useCallback(
         (index) => {
             const target = navItems[index];
-            if (!target || target.path === pathname) return;
+            if (!target || target.path === pathnameRef.current) return;
+            pathnameRef.current = target.path;
             playSound('nav');
             navigate(target.path);
         },
-        [navigate, pathname]
+        [navigate]
     );
+
+    const handleNavClick = useCallback((path) => {
+        if (path === pathnameRef.current) return;
+        pathnameRef.current = path;
+        playSound('nav');
+    }, []);
 
     const MAX_SCROLL = 1000;
 
@@ -179,7 +190,7 @@ const Navbar = () => {
                     <NavLink
                         to={item.path}
                         end={item.path === '/'}
-                        onClick={() => playSound('nav')}
+                        onClick={() => handleNavClick(item.path)}
                         className={({ isActive }) =>
                             `nav-link${isActive ? ' active' : ''}`
                         }
@@ -201,7 +212,7 @@ const Navbar = () => {
                     <NavLink
                         to={item.path}
                         end={item.path === '/'}
-                        onClick={() => playSound('nav')}
+                        onClick={() => handleNavClick(item.path)}
                         className={({ isActive }) =>
                             `nav-link desktop-nav-link${isActive ? ' active' : ''}`
                         }

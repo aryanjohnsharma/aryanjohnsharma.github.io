@@ -1,6 +1,6 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './components/Hero';
@@ -11,10 +11,15 @@ import ScrollToTop from './components/ScrollToTop';
 import EmailCopyToast from './components/EmailCopyToast';
 import { useTheme } from './context/ThemeContext';
 
-const Projects = lazy(() => import('./components/Projects'));
-const Skills = lazy(() => import('./components/Skills'));
-const Setup = lazy(() => import('./components/Setup'));
-const Contact = lazy(() => import('./components/Contact'));
+const loadProjects = () => import('./components/Projects');
+const loadSkills = () => import('./components/Skills');
+const loadSetup = () => import('./components/Setup');
+const loadContact = () => import('./components/Contact');
+
+const Projects = lazy(loadProjects);
+const Skills = lazy(loadSkills);
+const Setup = lazy(loadSetup);
+const Contact = lazy(loadContact);
 const NotFound = lazy(() => import('./components/NotFound'));
 
 const DARK_COLORS = ['#1d0b02', '#451a03', '#a44408', '#e9853c'];
@@ -47,6 +52,17 @@ function App() {
         () => (typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1),
         []
     );
+
+    // Preload lazy route chunks in the background so tab switching is instant with no Suspense stall.
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            loadProjects();
+            loadSkills();
+            loadSetup();
+            loadContact();
+        }, 400);
+        return () => window.clearTimeout(timer);
+    }, []);
 
     return (
         <MotionConfig reducedMotion="user">
@@ -87,16 +103,14 @@ function App() {
 
                 <main id="main-content" tabIndex={-1}>
                     <Suspense fallback={<RouteFallback />}>
-                        <AnimatePresence mode="wait">
-                            <Routes location={location} key={location.pathname}>
-                                <Route path="/" element={<Home />} />
-                                <Route path="/projects" element={<Projects />} />
-                                <Route path="/skills" element={<Skills />} />
-                                <Route path="/setup" element={<Setup />} />
-                                <Route path="/contact" element={<Contact />} />
-                                <Route path="*" element={<NotFound />} />
-                            </Routes>
-                        </AnimatePresence>
+                        <Routes location={location} key={location.pathname}>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/projects" element={<Projects />} />
+                            <Route path="/skills" element={<Skills />} />
+                            <Route path="/setup" element={<Setup />} />
+                            <Route path="/contact" element={<Contact />} />
+                            <Route path="*" element={<NotFound />} />
+                        </Routes>
                     </Suspense>
                 </main>
 
