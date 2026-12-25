@@ -311,11 +311,24 @@ main {
 
 .email-kbd-quote {
   border-left: 2px solid var(--accent);
-  padding: 0.2rem 0 0.2rem 0.75rem;
+  padding: 0.15rem 0 0.15rem 0.65rem;
   font-family: var(--font-mono);
-  font-size: 0.73rem;
-  line-height: 1.55;
+  font-size: 0.71rem;
+  line-height: 1.45;
   color: var(--text-muted);
+}
+
+.hero-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-social-link:hover {
+  color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .email-kbd-quote kbd {
@@ -517,12 +530,28 @@ main {
    PROJECTS PAGE
    ======================================== */
 
+.projects-grid-panel {
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .projects-grid-panel {
+    padding: 1rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
 .project-card {
   border: 1px solid var(--border-line);
   border-top: 2px solid var(--accent);
   background: var(--bg-surface);
   display: flex;
   flex-direction: column;
+  height: 100%;
   overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -602,22 +631,23 @@ main {
 }
 
 .project-body {
-  padding: 1.5rem;
+  padding: 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  flex: 1;
+  gap: 0.8rem;
 }
 
 .project-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .project-title {
-  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--text-primary);
@@ -625,32 +655,32 @@ main {
 
 .project-tagline {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--accent);
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
 }
 
 .project-meta {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.7px;
   white-space: nowrap;
 }
 
 .project-desc {
-  font-size: 0.94rem;
-  line-height: 1.65;
+  font-size: 0.84rem;
+  line-height: 1.6;
   color: var(--text-body);
 }
 
 .project-highlights {
   list-style: none;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   color: var(--text-body);
 }
 
@@ -687,12 +717,20 @@ main {
 
 .project-actions {
   display: flex;
-  gap: 0.65rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
-  padding-top: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.project-actions .btn-primary,
+.project-actions .btn-secondary {
+  padding: 0.62rem 1rem;
+  font-size: 0.68rem;
 }
 
 .project-more-bar {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1146,7 +1184,7 @@ main {
   box-shadow: none;
   color: var(--text-primary);
   top: 18px;
-  width: min(820px, calc(100% - 3rem));
+  width: min(900px, calc(100% - 3rem));
 }
 
 .main-nav.scrolling {
@@ -1189,11 +1227,19 @@ main {
   color: var(--text-primary);
 }
 
-.desktop-glass-inner {
+.nav-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0;
+}
+
+.nav-inner.desktop-glass-inner {
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 0 1.6rem;
-  gap: 1.25rem;
+  padding: 0 2.25rem;
+  gap: 1.5rem;
 }
 
 .desktop-lens-track {
@@ -1217,13 +1263,6 @@ main {
 
 .desktop-nav-link.active {
   color: var(--accent) !important;
-}
-
-.nav-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.55rem 0;
 }
 
 .nav-logo {

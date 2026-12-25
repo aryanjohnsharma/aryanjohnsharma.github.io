@@ -67,8 +67,8 @@ const LazyGlassBar = lazy(async () => {
                             height={68}
                             borderRadius={34}
                             tint="auto"
-                            tintOpacity={0.28}
-                            frost={10}
+                            tintOpacity={isDark ? 0.56 : 0.52}
+                            frost={12}
                             refraction={1}
                             depth={20}
                             zoom={1}
@@ -140,12 +140,12 @@ const Navbar = () => {
             setIsScrolling(true);
             const scrollProgress = Math.min(window.scrollY / MAX_SCROLL, 1);
             const easeProgress = 1 - Math.pow(1 - scrollProgress, 4);
-            const maxWidth = Math.min(820, window.innerWidth - 48);
-            const minWidth = Math.min(756, maxWidth);
+            const maxWidth = Math.min(900, window.innerWidth - 48);
+            const minWidth = Math.min(828, maxWidth);
             nav.style.width = `${maxWidth - (maxWidth - minWidth) * easeProgress}px`;
         } else {
             setIsScrolling(false);
-            nav.style.width = `${Math.min(820, window.innerWidth - 48)}px`;
+            nav.style.width = `${Math.min(900, window.innerWidth - 48)}px`;
         }
 
         rafId.current = null;

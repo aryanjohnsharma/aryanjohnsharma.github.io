@@ -62,16 +62,8 @@ const Projects = () => {
                 </p>
             </div>
 
-            {/* Project Cards */}
-            <div
-                className="panel"
-                style={{
-                    padding: isMobile ? '1rem' : '1.5rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '1.5rem',
-                }}
-            >
+            {/* Project Cards — 2x2 grid on desktop, 1 column on mobile */}
+            <div className="panel projects-grid-panel">
                 {projectsData.map((project, index) => (
                     <motion.article
                         key={project.id}

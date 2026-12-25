@@ -20,6 +20,8 @@ import {
     UPI_PAYEE_NAME,
     CAL_LINK,
     CAL_NAMESPACE,
+    CAL_CONFIG,
+    SOCIAL_LINKS,
     copyTextToClipboard,
 } from '../utils/constants';
 import { playSound } from '../utils/playPressSound';
@@ -43,17 +45,7 @@ const buildUpiUrl = (amount = null) => {
     return `upi://pay?${params.toString()}`;
 };
 
-const socialLinks = [
-    { href: 'https://github.com/aryanjohnsharma', brandIcon: 'github', label: 'GitHub' },
-    { href: 'https://linkedin.com/in/aryanjohnsharma', brandIcon: 'linkedin', label: 'LinkedIn' },
-    { href: 'https://www.youtube.com/channel/UCeFsH_IUT8z6r3txk1JDwgA', brandIcon: 'youtube', label: 'YouTube' },
-    { href: 'https://x.com/aryanjohnsharma', brandIcon: 'x', label: 'X' },
-    {
-        href: 'https://signal.me/#eu/DotlTZjESTGpeLRaWfriysKBF5ZbSsqkFXoMK26N9it0fnMk49tPTqsmO1BxXzhP',
-        brandIcon: 'signal',
-        label: 'Signal',
-    },
-];
+const socialLinks = SOCIAL_LINKS.filter((link) => link.brandIcon !== 'gmail');
 
 const QRLightbox = ({ isOpen, onClose, isDark, returnFocusRef }) => {
     const [amount, setAmount] = useState(null);
@@ -335,13 +327,9 @@ const Contact = () => {
 
                                     <blockquote className="email-kbd-quote">
                                         {isMobile ? (
-                                            <>
-                                                Tap copy above — I&apos;m super active and reply fast.
-                                            </>
+                                            <>Tap copy above</>
                                         ) : (
-                                            <>
-                                                Tip: press <kbd>E</kbd> anywhere on the site to copy my email — I&apos;m super active!
-                                            </>
+                                            <>Press <kbd>E</kbd> anywhere to copy</>
                                         )}
                                     </blockquote>
                                 </div>
@@ -388,7 +376,7 @@ const Contact = () => {
                                             onClick={() => playSound('open')}
                                             data-cal-namespace={CAL_NAMESPACE}
                                             data-cal-link={CAL_LINK}
-                                            data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'
+                                            data-cal-config={CAL_CONFIG}
                                             className="contact-pill contact-pill-accent"
                                         >
                                             <BrandIcon name="caldotcom" size={14} color="currentColor" />

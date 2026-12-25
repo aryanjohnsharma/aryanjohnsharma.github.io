@@ -2,16 +2,17 @@ import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { PikaIcon } from '@pikaicons/react';
-import { EnvelopeIcon, CopyIcon, CheckTickCircleIcon, LayerThreeIcon } from '@pikaicons/core-free';
+import { CalendarIcon, CopyIcon, CheckTickCircleIcon, LayerThreeIcon } from '@pikaicons/core-free';
 import PageWrapper from './PageWrapper';
 import ShinyText from './ShinyText/ShinyText';
 import About from './About';
+import BrandIcon from './BrandIcon';
 import useIsMobile from '../hooks/useIsMobile';
 import { useTheme } from '../context/ThemeContext';
-import { EMAIL_ADDRESS, copyTextToClipboard } from '../utils/constants';
+import { EMAIL_ADDRESS, CAL_LINK, CAL_NAMESPACE, CAL_CONFIG, SOCIAL_LINKS, copyTextToClipboard } from '../utils/constants';
 import { playSound } from '../utils/playPressSound';
 
-const MagneticControl = ({ children, href, primary, onClick, className = '', ariaLabel, title }) => {
+const MagneticControl = ({ children, href, primary, onClick, className = '', ariaLabel, title, calProps }) => {
     const ref = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const isMobile = useIsMobile();
@@ -56,6 +57,7 @@ const MagneticControl = ({ children, href, primary, onClick, className = '', ari
                     onClick={onClick}
                     aria-label={ariaLabel}
                     title={title}
+                    {...calProps}
                 >
                     {children}
                 </button>
@@ -226,12 +228,17 @@ const Hero = () => {
                             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
                                 <MagneticControl
                                     primary
-                                    href={`mailto:${EMAIL_ADDRESS}`}
-                                    onClick={() => playSound('link')}
-                                    ariaLabel={`Email ${EMAIL_ADDRESS}`}
+                                    onClick={() => playSound('open')}
+                                    ariaLabel="Book a discovery call"
+                                    title="Book a discovery call"
+                                    calProps={{
+                                        'data-cal-namespace': CAL_NAMESPACE,
+                                        'data-cal-link': CAL_LINK,
+                                        'data-cal-config': CAL_CONFIG,
+                                    }}
                                 >
-                                    <PikaIcon icon={EnvelopeIcon} size={14} aria-hidden="true" />
-                                    Email Me
+                                    <PikaIcon icon={CalendarIcon} size={14} aria-hidden="true" />
+                                    Book a Call
                                 </MagneticControl>
 
                                 <MagneticControl
@@ -256,11 +263,11 @@ const Hero = () => {
                             <blockquote className="email-kbd-quote">
                                 {isMobile ? (
                                     <>
-                                        Tap copy for <code>{EMAIL_ADDRESS}</code> — I&apos;m super active and reply fast.
+                                        Tap copy for <code>{EMAIL_ADDRESS}</code>
                                     </>
                                 ) : (
                                     <>
-                                        Tip: press <kbd>E</kbd> anywhere to copy <code>{EMAIL_ADDRESS}</code> — I&apos;m super active!
+                                        Press <kbd>E</kbd> to copy <code>{EMAIL_ADDRESS}</code>
                                     </>
                                 )}
                             </blockquote>
@@ -268,33 +275,32 @@ const Hero = () => {
                     </div>
                 </div>
 
-                {/* Info Bar */}
+                {/* Social Bar */}
                 <div
                     style={{
-                        padding: '1.25rem 1.5rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.82rem',
-                        color: 'var(--text-muted)',
+                        padding: '1rem 1.5rem',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'space-between',
+                        justifyContent: isMobile ? 'center' : 'flex-start',
                         flexWrap: 'wrap',
-                        gap: '0.75rem',
+                        gap: '1.1rem',
                         borderBottom: '1px solid var(--border-line)',
                     }}
                 >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                        <span
-                            style={{
-                                width: '20px',
-                                height: '1px',
-                                backgroundColor: 'var(--accent)',
-                                display: 'inline-block',
-                                flexShrink: 0,
-                            }}
-                        />
-                        <span>Dhanbad, India · Ships things that help people.</span>
-                    </span>
+                    {SOCIAL_LINKS.map((link) => (
+                        <a
+                            key={link.label}
+                            href={link.href}
+                            target={link.external ? '_blank' : undefined}
+                            rel={link.external ? 'noopener noreferrer' : undefined}
+                            onClick={() => playSound('link')}
+                            aria-label={link.label}
+                            title={link.label}
+                            className="hero-social-link"
+                        >
+                            <BrandIcon name={link.brandIcon} size={19} color="currentColor" />
+                        </a>
+                    ))}
                 </div>
             </div>
 

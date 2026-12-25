@@ -4,7 +4,7 @@ import { PikaIcon } from '@pikaicons/react';
 import { SunIcon, MoonIcon } from '@pikaicons/core-free';
 import BrandIcon from './BrandIcon';
 import { useTheme } from '../context/ThemeContext';
-import { EMAIL_ADDRESS } from '../utils/constants';
+import { SOCIAL_LINKS } from '../utils/constants';
 import { playSound } from '../utils/playPressSound';
 
 const SKY_SCENES = [
@@ -36,20 +36,6 @@ const shippedColumn = [
     { label: 'SRT Sidecar', href: 'https://srtsidecar.vercel.app' },
     { label: 'HushMux', href: 'https://hushmux.vercel.app' },
     { label: 'GitHub Repos', href: 'https://github.com/aryanjohnsharma?tab=repositories' },
-];
-
-const socialLinks = [
-    { href: 'https://github.com/aryanjohnsharma', brandIcon: 'github', label: 'GitHub', external: true },
-    { href: 'https://linkedin.com/in/aryanjohnsharma', brandIcon: 'linkedin', label: 'LinkedIn', external: true },
-    { href: 'https://www.youtube.com/channel/UCeFsH_IUT8z6r3txk1JDwgA', brandIcon: 'youtube', label: 'YouTube', external: true },
-    { href: 'https://x.com/aryanjohnsharma', brandIcon: 'x', label: 'X', external: true },
-    {
-        href: 'https://signal.me/#eu/DotlTZjESTGpeLRaWfriysKBF5ZbSsqkFXoMK26N9it0fnMk49tPTqsmO1BxXzhP',
-        brandIcon: 'signal',
-        label: 'Signal',
-        external: true,
-    },
-    { href: `mailto:${EMAIL_ADDRESS}`, brandIcon: 'gmail', label: 'Email', external: false },
 ];
 
 const techStack = [
@@ -186,7 +172,7 @@ const Footer = ({ hideSocials = false }) => {
                         <div className="footer-cell">
                             <h3 className="footer-col-heading">Connect</h3>
                             <ul className="footer-link-list">
-                                {socialLinks.map((item) => (
+                                {SOCIAL_LINKS.map((item) => (
                                     <li key={item.label}>
                                         <a
                                             href={item.href}
@@ -207,7 +193,7 @@ const Footer = ({ hideSocials = false }) => {
                     <div className="footer-meta-bar">
                         <div className="footer-meta-socials">
                             {!hideSocials ? (
-                                socialLinks.map((link) => (
+                                SOCIAL_LINKS.map((link) => (
                                     <a
                                         key={link.label}
                                         href={link.href}
