@@ -113,6 +113,10 @@ const Hero = () => {
                         }}
                     >
                         <div
+                            onMouseEnter={() => setIsHovered(true)}
+                            onMouseLeave={() => setIsHovered(false)}
+                            onContextMenu={(e) => e.preventDefault()}
+                            onDragStart={(e) => e.preventDefault()}
                             style={{
                                 width: isMobile ? '110px' : '150px',
                                 height: isMobile ? '110px' : '150px',
@@ -121,17 +125,26 @@ const Hero = () => {
                                 padding: '4px',
                                 position: 'relative',
                                 zIndex: 10,
+                                userSelect: 'none',
+                                WebkitUserSelect: 'none',
+                                WebkitTouchCallout: 'none',
                             }}
                         >
                             <img
                                 src="/assets/pfp_new.jpeg"
                                 alt="Aryan Sharma"
-                                onMouseEnter={() => setIsHovered(true)}
-                                onMouseLeave={() => setIsHovered(false)}
+                                draggable={false}
+                                onContextMenu={(e) => e.preventDefault()}
+                                onDragStart={(e) => e.preventDefault()}
                                 style={{
                                     width: '100%',
                                     height: '100%',
                                     objectFit: 'cover',
+                                    display: 'block',
+                                    pointerEvents: 'none',
+                                    userSelect: 'none',
+                                    WebkitUserDrag: 'none',
+                                    WebkitTouchCallout: 'none',
                                     filter: isHovered
                                         ? 'grayscale(0%) contrast(1)'
                                         : isDark
