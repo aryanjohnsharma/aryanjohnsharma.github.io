@@ -13,44 +13,74 @@ import useIsMobile from '../hooks/useIsMobile';
 import { useTheme } from '../context/ThemeContext';
 import { playSound } from '../utils/playPressSound';
 
-// Lazy-load GlassSurface only on mobile so desktop keeps a lean bundle.
-const LazyMobileGlassNav = lazy(async () => {
+// Lazy-load the heavy GlassSurface WebGL engine so the initial JS chunk stays lean.
+const LazyGlassBar = lazy(async () => {
     const mod = await import('./GlassSurface/GlassSurface');
     return {
-        default: ({ children, isDark, activeIndex, onSelectIndex }) => {
+        default: ({ children, isMobile, isDark, activeIndex, onSelectIndex }) => {
             const GlassSurface = mod.default;
             const GlassLens = mod.GlassLens;
+
+            if (isMobile) {
+                return (
+                    <GlassSurface
+                        width="100%"
+                        height={66}
+                        borderRadius={33}
+                        tint={isDark ? '#0e0b09' : '#ffeddf'}
+                        tintOpacity={isDark ? 0.16 : 0.1}
+                        frost={3}
+                        refraction={1}
+                        depth={21}
+                        zoom={1.05}
+                        dispersion={0}
+                        shine={1}
+                        lightAngle={0}
+                        shadow={0.55}
+                        saturation={1.05}
+                        brightness={1}
+                        elasticity={1}
+                        followPointer={false}
+                        adaptive={false}
+                        className="mobile-glass-surface"
+                    >
+                        {children}
+                        {activeIndex >= 0 && (
+                            <GlassLens
+                                control="tabs"
+                                value={activeIndex}
+                                onChange={onSelectIndex}
+                                tint={isDark ? 'rgba(255, 106, 0, 0.24)' : 'rgba(255, 106, 0, 0.16)'}
+                            />
+                        )}
+                    </GlassSurface>
+                );
+            }
+
             return (
                 <GlassSurface
                     width="100%"
-                    height={66}
-                    borderRadius={33}
-                    tint={isDark ? '#0e0b09' : '#ffeddf'}
-                    tintOpacity={isDark ? 0.16 : 0.1}
-                    frost={3}
+                    height={68}
+                    borderRadius={34}
+                    tint="auto"
+                    tintOpacity={0.35}
+                    frost={10}
                     refraction={1}
-                    depth={21}
-                    zoom={1.05}
+                    depth={20}
+                    zoom={1}
                     dispersion={0}
                     shine={1}
                     lightAngle={0}
-                    shadow={0.55}
-                    saturation={1.05}
+                    shadow={0.5}
+                    saturation={1}
                     brightness={1}
                     elasticity={1}
                     followPointer={false}
+                    interactive={false}
                     adaptive={false}
-                    className="mobile-glass-surface"
+                    className="desktop-glass-surface"
                 >
                     {children}
-                    {activeIndex >= 0 && (
-                        <GlassLens
-                            control="tabs"
-                            value={activeIndex}
-                            onChange={onSelectIndex}
-                            tint={isDark ? 'rgba(255, 106, 0, 0.24)' : 'rgba(255, 106, 0, 0.16)'}
-                        />
-                    )}
                 </GlassSurface>
             );
         },
@@ -174,9 +204,39 @@ const Navbar = () => {
         </ul>
     );
 
+    const desktopInner = (
+        <div className="nav-inner desktop-glass-inner">
+            <NavLink
+                to="/"
+                className="nav-logo"
+                aria-label="Aryan Sharma — Home"
+                onClick={() => playSound('nav')}
+            >
+                <img
+                    src="/assets/text logo.png"
+                    alt="Aryan Sharma"
+                    className="nav-logo-img"
+                />
+            </NavLink>
+            {navListContent}
+        </div>
+    );
+
+    const mobileInner = (
+        <div className="mobile-glass-inner">
+            {navListContent}
+        </div>
+    );
+
     const mobileFallbackBar = (
         <div className="mobile-glass-fallback">
             {navListContent}
+        </div>
+    );
+
+    const desktopFallbackBar = (
+        <div className="desktop-glass-fallback">
+            {desktopInner}
         </div>
     );
 
@@ -215,35 +275,16 @@ const Navbar = () => {
                     aria-label="Primary navigation"
                     className={`main-nav${isScrolling ? ' scrolling' : ''}${isMobile ? ' main-nav-glass' : ''}`}
                 >
-                    {isMobile ? (
-                        <Suspense fallback={mobileFallbackBar}>
-                            <LazyMobileGlassNav
-                                isDark={isDark}
-                                activeIndex={activeIndex}
-                                onSelectIndex={handleSelectIndex}
-                            >
-                                <div className="mobile-glass-inner">
-                                    {navListContent}
-                                </div>
-                            </LazyMobileGlassNav>
-                        </Suspense>
-                    ) : (
-                        <div className="nav-inner">
-                            <NavLink
-                                to="/"
-                                className="nav-logo"
-                                aria-label="Aryan Sharma — Home"
-                                onClick={() => playSound('nav')}
-                            >
-                                <img
-                                    src="/assets/text logo.png"
-                                    alt="Aryan Sharma"
-                                    className="nav-logo-img"
-                                />
-                            </NavLink>
-                            {navListContent}
-                        </div>
-                    )}
+                    <Suspense fallback={isMobile ? mobileFallbackBar : desktopFallbackBar}>
+                        <LazyGlassBar
+                            isMobile={isMobile}
+                            isDark={isDark}
+                            activeIndex={activeIndex}
+                            onSelectIndex={handleSelectIndex}
+                        >
+                            {isMobile ? mobileInner : desktopInner}
+                        </LazyGlassBar>
+                    </Suspense>
                 </nav>
             </div>
         </>

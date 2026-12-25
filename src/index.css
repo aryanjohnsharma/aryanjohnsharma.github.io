@@ -1142,28 +1142,41 @@ main {
   transform: translateX(-50%);
   z-index: 100;
   background-color: transparent;
-  border: 1px solid transparent;
-  transition:
-    background-color 0.3s ease,
-    border-radius 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    backdrop-filter 0.3s ease;
-  top: 24px;
+  border: none;
+  box-shadow: none;
+  color: var(--text-primary);
+  top: 18px;
   width: min(48rem, calc(100% - 3rem));
 }
 
 .main-nav.scrolling {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.desktop-glass-surface {
+  width: 100%;
+  color: var(--text-primary);
+}
+
+.desktop-glass-inner {
+  width: 100%;
+  height: 100%;
+  padding: 0 1.2rem;
+}
+
+.desktop-glass-fallback {
+  width: 100%;
+  height: 68px;
+  border-radius: 34px;
+  border: 1px solid var(--nav-border);
   background-color: var(--nav-bg);
-  border-color: var(--nav-border);
-  border-radius: 9999px;
   box-shadow: 0 4px 30px var(--nav-shadow);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-}
-
-.main-nav.scrolling .nav-inner {
-  padding: 0.55rem 1rem;
 }
 
 .nav-inner {
