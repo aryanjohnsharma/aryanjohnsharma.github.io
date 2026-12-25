@@ -28,8 +28,8 @@ const LazyGlassBar = lazy(async () => {
                         height={66}
                         borderRadius={33}
                         tint={isDark ? '#0e0b09' : '#ffeddf'}
-                        tintOpacity={isDark ? 0.16 : 0.1}
-                        frost={3}
+                        tintOpacity={isDark ? 0.48 : 0.1}
+                        frost={isDark ? 7 : 3}
                         refraction={1}
                         depth={21}
                         zoom={1.05}
@@ -38,7 +38,7 @@ const LazyGlassBar = lazy(async () => {
                         lightAngle={0}
                         shadow={0.55}
                         saturation={1.05}
-                        brightness={1}
+                        brightness={isDark ? 0.86 : 1}
                         elasticity={1}
                         followPointer={false}
                         adaptive={false}
