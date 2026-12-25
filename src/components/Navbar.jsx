@@ -26,7 +26,7 @@ const LazyMobileGlassNav = lazy(async () => {
                     height={66}
                     borderRadius={33}
                     tint={isDark ? '#18120e' : '#ffeddf'}
-                    tintOpacity={0.7}
+                    tintOpacity={isDark ? 0.35 : 0.22}
                     frost={3}
                     refraction={1}
                     depth={21}
