@@ -133,12 +133,12 @@ const Navbar = () => {
             setIsScrolling(true);
             const scrollProgress = Math.min(window.scrollY / MAX_SCROLL, 1);
             const easeProgress = 1 - Math.pow(1 - scrollProgress, 4);
-            const minWidth = 700;
-            const maxWidth = Math.min(768, window.innerWidth - 48);
+            const maxWidth = Math.min(820, window.innerWidth - 48);
+            const minWidth = Math.min(756, maxWidth);
             nav.style.width = `${maxWidth - (maxWidth - minWidth) * easeProgress}px`;
         } else {
             setIsScrolling(false);
-            nav.style.width = `${Math.min(768, window.innerWidth - 48)}px`;
+            nav.style.width = `${Math.min(820, window.innerWidth - 48)}px`;
         }
 
         rafId.current = null;
@@ -196,10 +196,8 @@ const Navbar = () => {
                     </NavLink>
                 </li>
             ))}
-            {!isMobile && (
-                <li className="nav-item nav-theme-toggle">
-                    <ThemeToggle size={32} />
-                </li>
+            {isMobile && (
+                <li className="nav-item nav-theme-toggle" hidden />
             )}
         </ul>
     );
@@ -218,7 +216,40 @@ const Navbar = () => {
                     className="nav-logo-img"
                 />
             </NavLink>
-            {navListContent}
+            <ul className="nav-list">
+                {navItems.map((item) => (
+                    <li key={item.path} className="nav-item">
+                        <NavLink
+                            to={item.path}
+                            end={item.path === '/'}
+                            onClick={() => playSound('nav')}
+                            className={({ isActive }) =>
+                                `nav-link${isActive ? ' active' : ''}`
+                            }
+                        >
+                            <span className="nav-indicator" aria-hidden="true" />
+                            <span className="nav-icon" aria-hidden="true">
+                                <PikaIcon icon={item.icon} size={20} />
+                            </span>
+                            <span
+                                className={`nav-label${item.path === '/contact' ? ' nav-label-contact' : ''}`}
+                            >
+                                {item.path === '/contact' ? (
+                                    <>
+                                        <span className="nav-label-default">Contact</span>
+                                        <span className="nav-label-hover" aria-hidden="true">Hire Me!</span>
+                                    </>
+                                ) : (
+                                    item.label
+                                )}
+                            </span>
+                        </NavLink>
+                    </li>
+                ))}
+            </ul>
+            <div className="nav-theme-toggle">
+                <ThemeToggle size={32} />
+            </div>
         </div>
     );
 
