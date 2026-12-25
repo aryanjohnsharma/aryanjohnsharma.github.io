@@ -1,10 +1,8 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { MagicCard, GlobalSpotlight } from './MagicBento';
-import BrandIcon from './BrandIcon';
 import useIsMobile from '../hooks/useIsMobile';
 import { useTheme } from '../context/ThemeContext';
-import { playSound } from '../utils/playPressSound';
 
 const SectionHeader = ({ title }) => {
     return (
@@ -139,16 +137,6 @@ const About = () => {
                             I build local-first web apps and full-stack products across React, TypeScript, Java/Spring Boot, and Node/MERN — and also work as a growth partner and video editor for clients worldwide.
                         </p>
                         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
-                            <a
-                                href="https://www.fiverr.com/s/61z5wwX"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => playSound('link')}
-                                className="about-badge"
-                            >
-                                <BrandIcon name="fiverr" size={14} color="var(--accent)" />
-                                Fiverr Level 2 · 5★ Rated
-                            </a>
                             <span className="about-badge">
                                 Dhanbad, Jharkhand, IN
                             </span>

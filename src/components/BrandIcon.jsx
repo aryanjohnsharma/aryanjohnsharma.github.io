@@ -1,5 +1,5 @@
 // Wordmark-style SVGs look tiny inside a 1:1 square mask — give them horizontal room.
-const WIDE_ICONS = new Set(['fiverr', 'caldotcom', 'sony', 'mysql']);
+const WIDE_ICONS = new Set(['caldotcom', 'sony', 'mysql']);
 
 // Renders any SVG in /public/assets/icons/ as a crisp monochrome mask in currentColor,
 // so every brand/software mark adapts automatically to dark/light mode and --accent.

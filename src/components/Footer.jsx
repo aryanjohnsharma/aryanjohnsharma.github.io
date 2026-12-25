@@ -7,7 +7,6 @@ const socialLinks = [
     { href: 'https://linkedin.com/in/aryanjohnsharma', brandIcon: 'linkedin', label: 'LinkedIn', external: true },
     { href: 'https://www.youtube.com/channel/UCeFsH_IUT8z6r3txk1JDwgA', brandIcon: 'youtube', label: 'YouTube', external: true },
     { href: 'https://x.com/aryanjohnsharma', brandIcon: 'x', label: 'X (Twitter)', external: true },
-    { href: 'https://www.fiverr.com/s/61z5wwX', brandIcon: 'fiverr', label: 'Fiverr', external: true },
     {
         href: 'https://signal.me/#eu/DotlTZjESTGpeLRaWfriysKBF5ZbSsqkFXoMK26N9it0fnMk49tPTqsmO1BxXzhP',
         brandIcon: 'signal',
