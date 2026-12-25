@@ -280,7 +280,7 @@ const Hero = () => {
                                 flexShrink: 0,
                             }}
                         />
-                        <span>Chief Taste Officer · Dhanbad, India · Ships things that help people.</span>
+                        <span>Dhanbad, India · Ships things that help people.</span>
                     </span>
                 </div>
             </div>
