@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PikaIcon } from '@pikaicons/react';
 import {
     HomeIcon,
@@ -10,7 +10,52 @@ import {
 } from '@pikaicons/core-free';
 import ThemeToggle from './ThemeToggle';
 import useIsMobile from '../hooks/useIsMobile';
+import { useTheme } from '../context/ThemeContext';
 import { playSound } from '../utils/playPressSound';
+
+// Lazy-load GlassSurface only on mobile so desktop keeps a lean bundle.
+const LazyMobileGlassNav = lazy(async () => {
+    const mod = await import('./GlassSurface/GlassSurface');
+    return {
+        default: ({ children, isDark, activeIndex, onSelectIndex }) => {
+            const GlassSurface = mod.default;
+            const GlassLens = mod.GlassLens;
+            return (
+                <GlassSurface
+                    width="100%"
+                    height={66}
+                    borderRadius={33}
+                    tint={isDark ? '#18120e' : '#ffeddf'}
+                    tintOpacity={0.7}
+                    frost={3}
+                    refraction={1}
+                    depth={21}
+                    zoom={1.05}
+                    dispersion={0}
+                    shine={1}
+                    lightAngle={0}
+                    shadow={0.55}
+                    saturation={1.05}
+                    brightness={1}
+                    elasticity={1}
+                    followPointer={false}
+                    adaptive={false}
+                    className="mobile-glass-surface"
+                >
+                    {children}
+                    {activeIndex >= 0 && (
+                        <GlassLens
+                            control="tabs"
+                            value={activeIndex}
+                            onChange={onSelectIndex}
+                            tint={isDark ? 'rgba(255, 106, 0, 0.24)' : 'rgba(255, 106, 0, 0.16)'}
+                        />
+                    )}
+                </GlassSurface>
+            );
+        },
+    };
+});
 
 const navItems = [
     { label: 'Home', path: '/', icon: HomeIcon },
@@ -25,6 +70,21 @@ const Navbar = () => {
     const rafId = useRef(null);
     const [isScrolling, setIsScrolling] = useState(false);
     const isMobile = useIsMobile();
+    const { isDark } = useTheme();
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
+
+    const activeIndex = navItems.findIndex((item) => item.path === pathname);
+
+    const handleSelectIndex = useCallback(
+        (index) => {
+            const target = navItems[index];
+            if (!target || target.path === pathname) return;
+            playSound('nav');
+            navigate(target.path);
+        },
+        [navigate, pathname]
+    );
 
     const MAX_SCROLL = 1000;
 
@@ -75,6 +135,51 @@ const Navbar = () => {
         };
     }, [updateNav]);
 
+    const navListContent = (
+        <ul className="nav-list">
+            {navItems.map((item) => (
+                <li key={item.path} className="nav-item">
+                    <NavLink
+                        to={item.path}
+                        end={item.path === '/'}
+                        onClick={() => playSound('nav')}
+                        className={({ isActive }) =>
+                            `nav-link${isActive ? ' active' : ''}`
+                        }
+                    >
+                        <span className="nav-indicator" aria-hidden="true" />
+                        <span className="nav-icon" aria-hidden="true">
+                            <PikaIcon icon={item.icon} size={20} />
+                        </span>
+                        <span
+                            className={`nav-label${item.path === '/contact' && !isMobile ? ' nav-label-contact' : ''}`}
+                        >
+                            {item.path === '/contact' && !isMobile ? (
+                                <>
+                                    <span className="nav-label-default">Contact</span>
+                                    <span className="nav-label-hover" aria-hidden="true">Hire Me!</span>
+                                </>
+                            ) : (
+                                item.label
+                            )}
+                        </span>
+                    </NavLink>
+                </li>
+            ))}
+            {!isMobile && (
+                <li className="nav-item nav-theme-toggle">
+                    <ThemeToggle size={32} />
+                </li>
+            )}
+        </ul>
+    );
+
+    const mobileFallbackBar = (
+        <div className="mobile-glass-fallback">
+            {navListContent}
+        </div>
+    );
+
     return (
         <>
             {/* Mobile: subtle top scrim so scrolled text stays cleanly separated from floating pills */}
@@ -108,10 +213,22 @@ const Navbar = () => {
                     ref={navRef}
                     id="main-nav"
                     aria-label="Primary navigation"
-                    className={`main-nav${isScrolling ? ' scrolling' : ''}`}
+                    className={`main-nav${isScrolling ? ' scrolling' : ''}${isMobile ? ' main-nav-glass' : ''}`}
                 >
-                    <div className="nav-inner">
-                        {!isMobile && (
+                    {isMobile ? (
+                        <Suspense fallback={mobileFallbackBar}>
+                            <LazyMobileGlassNav
+                                isDark={isDark}
+                                activeIndex={activeIndex}
+                                onSelectIndex={handleSelectIndex}
+                            >
+                                <div className="mobile-glass-inner">
+                                    {navListContent}
+                                </div>
+                            </LazyMobileGlassNav>
+                        </Suspense>
+                    ) : (
+                        <div className="nav-inner">
                             <NavLink
                                 to="/"
                                 className="nav-logo"
@@ -124,44 +241,9 @@ const Navbar = () => {
                                     className="nav-logo-img"
                                 />
                             </NavLink>
-                        )}
-                        <ul className="nav-list">
-                            {navItems.map((item) => (
-                                <li key={item.path} className="nav-item">
-                                    <NavLink
-                                        to={item.path}
-                                        end={item.path === '/'}
-                                        onClick={() => playSound('nav')}
-                                        className={({ isActive }) =>
-                                            `nav-link${isActive ? ' active' : ''}`
-                                        }
-                                    >
-                                        <span className="nav-indicator" aria-hidden="true" />
-                                        <span className="nav-icon" aria-hidden="true">
-                                            <PikaIcon icon={item.icon} size={20} />
-                                        </span>
-                                        <span
-                                            className={`nav-label${item.path === '/contact' && !isMobile ? ' nav-label-contact' : ''}`}
-                                        >
-                                            {item.path === '/contact' && !isMobile ? (
-                                                <>
-                                                    <span className="nav-label-default">Contact</span>
-                                                    <span className="nav-label-hover" aria-hidden="true">Hire Me!</span>
-                                                </>
-                                            ) : (
-                                                item.label
-                                            )}
-                                        </span>
-                                    </NavLink>
-                                </li>
-                            ))}
-                            {!isMobile && (
-                                <li className="nav-item nav-theme-toggle">
-                                    <ThemeToggle size={32} />
-                                </li>
-                            )}
-                        </ul>
-                    </div>
+                            {navListContent}
+                        </div>
+                    )}
                 </nav>
             </div>
         </>
